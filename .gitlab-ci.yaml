@@ -1,0 +1,34 @@
+# CI/CD pipeline for Task 1 frontend automation tests.
+# Runs on a schedule against a remote Selenium Grid.
+
+variables:
+  # URL of the IceWarp instance under test. Override in
+  # GitLab CI/CD Variables (Settings > CI/CD > Variables) per environment.
+  WEBSITE_URL: "https://iwqa01.onice.io"
+  # Address of the remote Selenium Grid / Playwright browser server.
+  SELENIUM_GRID_URL: "http://selenium-grid.example.com:4444"
+
+stages:
+  - test
+
+frontend_tests:
+  stage: test
+  image: python:3.13-slim
+  only:
+    - schedules
+  before_script:
+    - pip install -r requirements.txt
+    - playwright install --with-deps chromium
+  script:
+    - pytest -v
+  variables:
+    BASE_URL: "$WEBSITE_URL"
+    IW_USERNAME: "$IW_USERNAME"
+    IW_PASSWORD: "$IW_PASSWORD"
+    HEADLESS: "true"
+  artifacts:
+    when: always
+    paths:
+      - reports/report.html
+      - reports/screenshots/
+    expire_in: 30 days
