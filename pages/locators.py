@@ -13,8 +13,25 @@ class LoginLocators:
     PASSWORD_INPUT = '[data-hook="password"]'
     SIGN_IN_BUTTON = '[data-hook="validate-password"]'
 
+
 class DashboardLocators:
     """Selectors for the WebClient main frame and Dashboard navigation."""
 
     DASHBOARD_MENU_ICON = "#gui\\.frm_main\\.filter\\#D"
     DASHBOARD_BOARD = ".react-grid-layout"
+
+
+class ContextMenuLocators:
+    """Selectors for the dashboard right-click context menu."""
+
+    NEW = '[data-key="new"]'
+    DOCUMENT = '[data-key="document"]'
+    SPREADSHEET = '[data-key="spreadsheet"]'
+    PRESENTATION = '[data-key="presentation"]'
+
+
+class FileCreationLocators:
+    """Selectors for the file-creation dialog (steps 9-10)."""
+
+    FILE_NAME_INPUT = "#gui\\.gw\\#name"
+    CREATE_BUTTON = "#gui\\.gw\\.x_btn_ok\\#main"

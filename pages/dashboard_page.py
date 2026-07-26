@@ -1,11 +1,13 @@
 """Page Object for the WebClient main frame / Dashboard navigation
-(scenario steps 6-8).
+(scenario steps 6-10).
 """
+
+import uuid
 
 from playwright.sync_api import Page  # pyrefly: ignore[missing-import]
 
 from pages.base_page import BasePage
-from pages.locators import DashboardLocators
+from pages.locators import ContextMenuLocators, DashboardLocators, FileCreationLocators
 
 
 class DashboardPage(BasePage):
@@ -35,3 +37,31 @@ class DashboardPage(BasePage):
     def right_click_on_board(self) -> None:
         """Right-clicks somewhere on the dashboard board. Corresponds to step 8."""
         self.page.locator(DashboardLocators.DASHBOARD_BOARD).click(button="right")
+
+    def create_new_file(self, file_type: str) -> str:
+        """Creates a new file via right-click -> New -> file_type. Steps 9-10.
+
+        Args:
+            file_type: one of "document", "spreadsheet", "presentation" —
+                matches the data-key values in the context menu.
+
+        Returns:
+            str: the unique file name that was generated and entered.
+        """
+        type_locator = {
+            "document": ContextMenuLocators.DOCUMENT,
+            "spreadsheet": ContextMenuLocators.SPREADSHEET,
+            "presentation": ContextMenuLocators.PRESENTATION,
+        }[file_type]
+
+        self.right_click_on_board()
+        self.page.locator(ContextMenuLocators.NEW).hover()
+        self.page.locator(type_locator).click()
+
+        file_name = f"qa-test-{file_type}-{uuid.uuid4().hex[:8]}"
+        name_input = self.page.locator(FileCreationLocators.FILE_NAME_INPUT)
+        name_input.wait_for(state="visible")
+        name_input.fill(file_name)
+        self.page.locator(FileCreationLocators.CREATE_BUTTON).click()
+
+        return file_name
