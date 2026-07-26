@@ -3,6 +3,8 @@
 Builds on top of the login flow, then verifies we can reach the
 Dashboard and open the right-click context menu on the board.
 """
+# pyrefly: ignore [missing-import]
+import pytest
 
 from playwright.sync_api import Page  # pyrefly: ignore[missing-import]
 
@@ -30,3 +32,22 @@ def test_dashboard_context_menu_opens(page: Page, settings: Settings) -> None:
     # (with "New") actually appeared, since we don't yet have a
     # confirmed locator for the menu itself.
     dashboard_page.take_screenshot("after_right_click")
+
+def test_create_new_file(page: Page, settings: Settings) -> None:
+    """Logs in, navigates to Dashboard, and creates a new document.
+
+    Args:
+        page: fixture providing the browser page.
+        settings: fixture providing configuration (URL/username/password).
+    """
+    login_page = LoginPage(page, settings.base_url)
+    login_page.login(settings.username, settings.password)
+
+    dashboard_page = DashboardPage(page)
+    dashboard_page.wait_for_webclient_loaded()
+    dashboard_page.go_to_dashboard()
+
+    file_name = dashboard_page.create_new_file("document")
+    print(f"Created file: {file_name}")
+
+    dashboard_page.take_screenshot("after_create_document")

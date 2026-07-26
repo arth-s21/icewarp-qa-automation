@@ -4,7 +4,7 @@
 
 import uuid
 
-from playwright.sync_api import Page  # pyrefly: ignore[missing-import]
+from playwright.sync_api import Page, expect  # pyrefly: ignore[missing-import]
 
 from pages.base_page import BasePage
 from pages.locators import ContextMenuLocators, DashboardLocators, FileCreationLocators
@@ -61,7 +61,14 @@ class DashboardPage(BasePage):
         file_name = f"qa-test-{file_type}-{uuid.uuid4().hex[:8]}"
         name_input = self.page.locator(FileCreationLocators.FILE_NAME_INPUT)
         name_input.wait_for(state="visible")
-        name_input.fill(file_name)
-        self.page.locator(FileCreationLocators.CREATE_BUTTON).click()
+        name_input.click()
+        name_input.press_sequentially(file_name, delay=50)
+
+        create_button = self.page.locator(FileCreationLocators.CREATE_BUTTON)
+        expect(create_button).to_be_enabled(timeout=5000)
+        create_button.click()
+
+        self.page.wait_for_timeout(3000)  
+        self.take_screenshot("debug_after_create_click")
 
         return file_name
