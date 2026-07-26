@@ -33,14 +33,17 @@ def test_dashboard_context_menu_opens(page: Page, settings: Settings) -> None:
     # confirmed locator for the menu itself.
     dashboard_page.take_screenshot("after_right_click")
 
-def test_create_new_file(page: Page, settings: Settings) -> None:
+@pytest.mark.parametrize("file_type", ["document", "spreadsheet"])
+def test_create_new_file(page: Page, settings: Settings, file_type: str) -> None:
     """Full file lifecycle: create, close editor, verify present, delete, verify gone.
 
-    Covers scenario steps 9-18.
+    Covers scenario steps 9-18, parametrized to run for both Document
+    and Spreadsheet file types, per the "run for both options" requirement.
 
     Args:
         page: fixture providing the browser page.
         settings: fixture providing configuration (URL/username/password).
+        file_type: parametrized file type ("document" or "spreadsheet").
     """
     login_page = LoginPage(page, settings.base_url)
     login_page.login(settings.username, settings.password)
@@ -49,7 +52,7 @@ def test_create_new_file(page: Page, settings: Settings) -> None:
     dashboard_page.wait_for_webclient_loaded()
     dashboard_page.go_to_dashboard()
 
-    file_name = dashboard_page.create_new_file("document")
+    file_name = dashboard_page.create_new_file(file_type)
     print(f"Created file: {file_name}")
 
     dashboard_page.close_editor()
