@@ -1,5 +1,5 @@
 """Page Object for the WebClient main frame / Dashboard navigation
-(scenario steps 6-10).
+(scenario steps 6-17).
 """
 
 import uuid
@@ -7,7 +7,14 @@ import uuid
 from playwright.sync_api import Page, expect  # pyrefly: ignore[missing-import]
 
 from pages.base_page import BasePage
-from pages.locators import ContextMenuLocators,DashboardLocators,EditorLocators,FileCreationLocators
+from pages.locators import (
+    ContextMenuLocators,
+    DashboardFileLocators,
+    DashboardLocators,
+    EditorLocators,
+    FileActionsLocators,
+    FileCreationLocators,
+)
 
 
 class DashboardPage(BasePage):
@@ -68,13 +75,39 @@ class DashboardPage(BasePage):
         expect(create_button).to_be_enabled(timeout=5000)
         create_button.click()
 
-        self.page.wait_for_timeout(3000)  
-        self.take_screenshot("debug_after_create_click")
+        self.page.wait_for_timeout(3000)  # даём время редактору появиться
 
         return file_name
-    
+
     def close_editor(self) -> None:
         """Closes the document/spreadsheet/presentation editor. Corresponds to step 12."""
         close_button = self.page.locator(EditorLocators.CLOSE_BUTTON)
         close_button.click()
         close_button.wait_for(state="detached", timeout=10000)
+
+    def is_file_on_dashboard(self, file_name: str) -> bool:
+        """Checks whether a file tile with the given name is visible. Step 13.
+
+        Args:
+            file_name: file name without extension, as returned by
+                create_new_file.
+
+        Returns:
+            bool: True if the file tile is present on the board.
+        """
+        return self.page.locator(DashboardFileLocators.file_tile(file_name)).count() > 0
+
+    def delete_file(self, file_name: str) -> None:
+        """Right-clicks a file tile and deletes it, confirming the dialog.
+
+        Corresponds to steps 14-17.
+
+        Args:
+            file_name: file name without extension, as returned by
+                create_new_file.
+        """
+        tile = self.page.locator(DashboardFileLocators.file_tile(file_name))
+        tile.click(button="right")
+
+        self.page.locator(FileActionsLocators.DELETE).click()
+        self.page.locator(FileActionsLocators.CONFIRM_DELETE).click()

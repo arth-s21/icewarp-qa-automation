@@ -34,7 +34,9 @@ def test_dashboard_context_menu_opens(page: Page, settings: Settings) -> None:
     dashboard_page.take_screenshot("after_right_click")
 
 def test_create_new_file(page: Page, settings: Settings) -> None:
-    """Logs in, navigates to Dashboard, creates a document, and closes the editor.
+    """Full file lifecycle: create, close editor, verify present, delete, verify gone.
+
+    Covers scenario steps 9-18.
 
     Args:
         page: fixture providing the browser page.
@@ -51,4 +53,13 @@ def test_create_new_file(page: Page, settings: Settings) -> None:
     print(f"Created file: {file_name}")
 
     dashboard_page.close_editor()
-    dashboard_page.take_screenshot("after_close_editor")
+
+    assert dashboard_page.is_file_on_dashboard(file_name), (
+        f"Expected file '{file_name}' to be visible on the dashboard after creation"
+    )
+
+    dashboard_page.delete_file(file_name)
+
+    assert not dashboard_page.is_file_on_dashboard(file_name), (
+        f"Expected file '{file_name}' to be gone from the dashboard after deletion"
+    )
