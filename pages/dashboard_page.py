@@ -7,7 +7,7 @@ import uuid
 from playwright.sync_api import Page, expect  # pyrefly: ignore[missing-import]
 
 from pages.base_page import BasePage
-from pages.locators import ContextMenuLocators, DashboardLocators, FileCreationLocators
+from pages.locators import ContextMenuLocators,DashboardLocators,EditorLocators,FileCreationLocators
 
 
 class DashboardPage(BasePage):
@@ -72,3 +72,9 @@ class DashboardPage(BasePage):
         self.take_screenshot("debug_after_create_click")
 
         return file_name
+    
+    def close_editor(self) -> None:
+        """Closes the document/spreadsheet/presentation editor. Corresponds to step 12."""
+        close_button = self.page.locator(EditorLocators.CLOSE_BUTTON)
+        close_button.click()
+        close_button.wait_for(state="detached", timeout=10000)

@@ -34,7 +34,7 @@ def test_dashboard_context_menu_opens(page: Page, settings: Settings) -> None:
     dashboard_page.take_screenshot("after_right_click")
 
 def test_create_new_file(page: Page, settings: Settings) -> None:
-    """Logs in, navigates to Dashboard, and creates a new document.
+    """Logs in, navigates to Dashboard, creates a document, and closes the editor.
 
     Args:
         page: fixture providing the browser page.
@@ -50,4 +50,5 @@ def test_create_new_file(page: Page, settings: Settings) -> None:
     file_name = dashboard_page.create_new_file("document")
     print(f"Created file: {file_name}")
 
-    dashboard_page.take_screenshot("after_create_document")
+    dashboard_page.close_editor()
+    dashboard_page.take_screenshot("after_close_editor")

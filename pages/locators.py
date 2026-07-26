@@ -35,3 +35,8 @@ class FileCreationLocators:
 
     FILE_NAME_INPUT = "#gui\\.gw\\#name"
     CREATE_BUTTON = "#gui\\.gw\\.x_btn_ok\\#main"
+
+class EditorLocators:
+    """Selectors for the document/spreadsheet/presentation editor window."""
+
+    CLOSE_BUTTON = '#gui\\.doc\\#rem'
