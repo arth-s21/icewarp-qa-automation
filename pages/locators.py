@@ -12,3 +12,9 @@ class LoginLocators:
     CONTINUE_BUTTON = '[data-hook="validate-email"]'
     PASSWORD_INPUT = '[data-hook="password"]'
     SIGN_IN_BUTTON = '[data-hook="validate-password"]'
+
+class DashboardLocators:
+    """Selectors for the WebClient main frame and Dashboard navigation."""
+
+    DASHBOARD_MENU_ICON = "#gui\\.frm_main\\.filter\\#D"
+    DASHBOARD_BOARD = ".react-grid-layout"
