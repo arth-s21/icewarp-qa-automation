@@ -1,6 +1,6 @@
 """Pytest fixtures for Task 3 tests."""
 
-import pytest
+import pytest # pyrefly: ignore [missing-import]
 from playwright.sync_api import sync_playwright, Page  # pyrefly: ignore[missing-import]
 
 
